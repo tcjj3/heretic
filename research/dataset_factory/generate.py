@@ -41,7 +41,7 @@ def canonical(record, category, backend, seed, i):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--backend",required=True); ap.add_argument("--category",required=True)
-    ap.add_argument("--count",type=int,default=100); ap.add_argument("--seed",type=int,default=1)
+    ap.add_argument("--count",type=int,default=100); ap.add_argument("--batch-size",type=int,default=20)\n    ap.add_argument("--seed",type=int,default=1); ap.add_argument("--resume",action="store_true")
     ap.add_argument("-o","--output",required=True)
     a=ap.parse_args(); backend=load(a.backend); category=load(a.category)
     if backend["adapter"]!="openai_compatible": raise SystemExit("generation currently supports openai_compatible adapter")
