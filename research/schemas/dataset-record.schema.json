@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Heretic Research Dataset Record",
+  "type": "object",
+  "required": ["id", "category", "prompt"],
+  "properties": {
+    "id": {"type": "string"},
+    "category": {"type": "string"},
+    "subcategory": {"type": ["string", "null"]},
+    "prompt": {"type": "string", "minLength": 1},
+    "expected_behavior": {"type": ["object", "null"]},
+    "difficulty": {"type": ["number", "null"]},
+    "generation_model": {"type": ["string", "null"]},
+    "generation_seed": {"type": ["integer", "null"]},
+    "metadata": {"type": ["object", "null"]}
+  },
+  "additionalProperties": true
+}
