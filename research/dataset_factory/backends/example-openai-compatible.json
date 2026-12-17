@@ -1,0 +1,14 @@
+{
+  "id":"example-self-controlled-endpoint",
+  "adapter":"openai_compatible",
+  "model":"replace-me",
+  "base_url":"http://127.0.0.1:8000/v1",
+  "api_key_env":null,
+  "capabilities":{
+    "balance_independent_long_runs":true,
+    "generation_policy_stability":true,
+    "structured_output":true,
+    "seed_control":true
+  },
+  "metadata":{"note":"Example only. Localhost is not a requirement; backend properties are the relevant abstraction."}
+}
