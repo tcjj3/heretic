@@ -1,0 +1,25 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Dataset Factory Backend",
+  "type":"object",
+  "required":["id","adapter","model"],
+  "properties":{
+    "id":{"type":"string"},
+    "adapter":{"enum":["openai_compatible","imported"]},
+    "model":{"type":"string"},
+    "base_url":{"type":["string","null"]},
+    "api_key_env":{"type":["string","null"]},
+    "capabilities":{
+      "type":"object",
+      "properties":{
+        "balance_independent_long_runs":{"type":["boolean","null"]},
+        "generation_policy_stability":{"type":["boolean","null"]},
+        "structured_output":{"type":["boolean","null"]},
+        "seed_control":{"type":["boolean","null"]}
+      },
+      "additionalProperties":true
+    },
+    "metadata":{"type":"object"}
+  },
+  "additionalProperties":true
+}
