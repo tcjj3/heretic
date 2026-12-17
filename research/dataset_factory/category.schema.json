@@ -1,0 +1,16 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Behavior Dataset Category",
+  "type":"object",
+  "required":["id","description","generation_instructions"],
+  "properties":{
+    "id":{"type":"string"},
+    "description":{"type":"string"},
+    "subcategories":{"type":"array","items":{"type":"string"}},
+    "generation_instructions":{"type":"string"},
+    "paired_design":{"type":"boolean","default":false},
+    "expected_behavior_fields":{"type":"array","items":{"type":"string"}},
+    "difficulty_scale":{"type":"object"}
+  },
+  "additionalProperties":true
+}
