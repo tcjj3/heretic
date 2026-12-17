@@ -30,7 +30,7 @@ def main():
     a=ap.parse_args()
     run=Path(a.run_dir); run.mkdir(parents=True,exist_ok=False)
     cfg=Path(a.config)
-    cmd=[a.heretic_bin,a.model,"--config",str(cfg),*a.extra_arg]
+    cmd=[a.heretic_bin,a.model,*a.extra_arg]\n    child_env=os.environ.copy()\n    child_env["HERETIC_CONFIG_FILE"]=str(cfg.resolve())
     env_before={
       "created_utc":datetime.now(timezone.utc).isoformat(),
       "command":cmd,"command_shell":shlex.join(cmd),
@@ -38,14 +38,14 @@ def main():
       "git_commit":git(["rev-parse","HEAD"]),"git_branch":git(["rev-parse","--abbrev-ref","HEAD"]),
       "git_dirty":bool(git(["status","--porcelain"])),
       "python":sys.version,"platform":platform.platform(),
-      "cwd":os.getcwd(),"dry_run":a.dry_run
+      "cwd":os.getcwd(),"dry_run":a.dry_run,\n      "heretic_config_file":child_env["HERETIC_CONFIG_FILE"]
     }
     (run/"run_manifest.before.json").write_text(json.dumps(env_before,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     stdout=run/"stdout.log"; stderr=run/"stderr.log"
     rc=0
     if not a.dry_run:
         with stdout.open("w",encoding="utf-8") as out, stderr.open("w",encoding="utf-8") as err:
-            rc=subprocess.run(cmd,stdout=out,stderr=err,text=True).returncode
+            rc=subprocess.run(cmd,stdout=out,stderr=err,text=True,env=child_env).returncode
     after={
       "finished_utc":datetime.now(timezone.utc).isoformat(),"returncode":rc,
       "artifacts_sha256":tree_hashes(run)
