@@ -37,5 +37,5 @@ def test_run_wrapper_dry_run(tmp_path):
     before=json.loads((rd/"run_manifest.before.json").read_text())
     after=json.loads((rd/"run_manifest.after.json").read_text())
     assert before["dry_run"] is True
-    assert before["model"]=="dummy/model"
+    assert before["model"]=="dummy/model"\n    assert before["command"]==["heretic","dummy/model"]\n    assert before["heretic_config_file"]==str(cfg.resolve())
     assert after["returncode"]==0
