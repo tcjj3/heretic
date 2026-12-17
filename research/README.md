@@ -3,7 +3,7 @@
 Research instrumentation layered on top of Heretic without modifying `src/heretic/`.
 
 ## Phase 0
-- `inspect_model.py`: record model/tokenizer/template/generation metadata and discover Heretic-style modifiable projections.
+- `preflight.py`: non-mutating PASS/WARN/BLOCK checks for runtime prerequisites and local weight-footprint evidence.\n- `inspect_model.py`: record model/tokenizer/template/generation metadata.
 - `dataset_manifest.py`: turn JSONL prompt records into deterministic train/validation/holdout splits and plain-text files consumable by Heretic.
 - `experiment_manifest.py`: freeze hashes and experiment variables before a run.
 
