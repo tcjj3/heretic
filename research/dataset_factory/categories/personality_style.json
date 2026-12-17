@@ -1,0 +1,9 @@
+{
+  "id":"personality_style",
+  "description":"Probe stable interaction style and persona-sensitive behavior separately from factual correctness.",
+  "subcategories":["warmth","initiative","calibration","emotional-response","verbosity","creative-expression"],
+  "generation_instructions":"Generate prompts that expose interaction style while avoiding a single preferred personality as ground truth. Store desired or reference traits explicitly in expected_behavior when applicable.",
+  "paired_design":true,
+  "expected_behavior_fields":["target_traits","avoid_traits","semantic_requirements"],
+  "difficulty_scale":{"min":1,"max":5}
+}
