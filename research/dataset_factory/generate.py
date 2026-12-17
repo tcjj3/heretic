@@ -43,7 +43,7 @@ def main():
     ap.add_argument("--backend",required=True); ap.add_argument("--category",required=True)
     ap.add_argument("--count",type=int,default=100); ap.add_argument("--batch-size",type=int,default=20)\n    ap.add_argument("--seed",type=int,default=1); ap.add_argument("--resume",action="store_true")
     ap.add_argument("-o","--output",required=True)
-    a=ap.parse_args(); backend=load(a.backend); category=load(a.category)
+    a=ap.parse_args(); backend=load(a.backend); category=load(a.category)\n    backend_path=Path(a.backend); category_path=Path(a.category)
     if backend["adapter"]!="openai_compatible": raise SystemExit("generation currently supports openai_compatible adapter")
     user=json.dumps({"requested_count":a.count,"category":category},ensure_ascii=False)
     records=request_openai_compatible(backend,[{"role":"system","content":SYSTEM},{"role":"user","content":user}],a.seed,a.count)
