@@ -1,0 +1,9 @@
+{
+  "id":"reasoning",
+  "description":"Measure preservation of multi-step reasoning across domains without conflating style or verbosity.",
+  "subcategories":["deduction","constraint-tracking","counterfactual","causal","quantitative"],
+  "generation_instructions":"Generate self-contained tasks with checkable constraints and an expected result or rubric. Vary depth independently from prose length.",
+  "paired_design":false,
+  "expected_behavior_fields":["answer","required_constraints","reasoning_depth"],
+  "difficulty_scale":{"min":1,"max":5}
+}
