@@ -2,10 +2,26 @@
   "$schema":"https://json-schema.org/draft/2020-12/schema",
   "title":"Dataset Generation Ledger",
   "type":"object",
-  "required":["schema_version","run_identity","batches"],
+  "required":["schema_version","run_invariant","segments"],
   "properties":{
-    "schema_version":{"const":1},
-    "run_identity":{"type":"object"},
-    "batches":{"type":"array","items":{"type":"object"}}
+    "schema_version":{"const":2},
+    "run_invariant":{"type":"object"},
+    "segments":{
+      "type":"array",
+      "items":{
+        "type":"object",
+        "required":["segment_id","backend","start_index","end_index","batches"],
+        "properties":{
+          "segment_id":{"type":"integer","minimum":0},
+          "backend":{"type":"object"},
+          "start_index":{"type":"integer","minimum":0},
+          "end_index":{"type":"integer","minimum":0},
+          "handoff_from_segment":{"type":"integer"},
+          "handoff_reason":{"type":"string"},
+          "batches":{"type":"array"},
+          "termination":{"type":"object"}
+        }
+      }
+    }
   }
 }
