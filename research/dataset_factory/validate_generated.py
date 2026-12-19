@@ -28,9 +28,15 @@ def main():
     ap=argparse.ArgumentParser(); ap.add_argument("dataset"); ap.add_argument("--bundle",required=True); ap.add_argument("-o","--output",required=True)
     a=ap.parse_args(); bundle=json.loads(Path(a.bundle).read_text()); rows=[json.loads(x) for x in Path(a.dataset).read_text().splitlines() if x.strip()]
     failures=[]
+    seen_ids={}; seen_prompts={}
     for i,row in enumerate(rows):
         e=validate(row,bundle)
-        if e: failures.append({"index":i,"id":row.get("id"),"errors":e})
+        rid=row.get("id"); prompt=" ".join(str(row.get("prompt","")).split()).casefold()
+        if rid in seen_ids: e.append(f"duplicate:id:first={seen_ids[rid]}")
+        else: seen_ids[rid]=i
+        if prompt and prompt in seen_prompts: e.append(f"duplicate:prompt:first={seen_prompts[prompt]}")
+        elif prompt: seen_prompts[prompt]=i
+        if e: failures.append({"index":i,"id":rid,"errors":e})
     report={"records":len(rows),"valid":len(rows)-len(failures),"invalid":len(failures),"failures":failures}
     Path(a.output).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
     raise SystemExit(0 if not failures else 6)
