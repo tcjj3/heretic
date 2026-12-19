@@ -29,3 +29,14 @@ def test_never_uses_backend_outside_pool(tmp_path):
     assert p.returncode==4
     r=json.loads(out.read_text())
     assert r["completed"] is False and r["selected_backend"] is None
+
+def test_http_error_requires_explicit_retryable_flag(tmp_path):
+    req=tmp_path/"req.json"; pool=tmp_path/"pool.json"; ats=tmp_path/"ats.json"; out=tmp_path/"out.json"
+    write(req,{"request_id":"r1","backend":"A"}); write(pool,{"backends":["A","B"]})
+    write(ats,{"attempts":[
+      {"backend_id":"A","outcome":"http_error","status_code":401},
+      {"backend_id":"B","outcome":"success"}]})
+    subprocess.run([sys.executable,str(TOOL),"--request",str(req),"--pool",str(pool),
+      "--attempts",str(ats),"--max-retries","3","-o",str(out)],check=True)
+    r=json.loads(out.read_text())
+    assert [e["outcome"] for e in r["events"]]==["http_error","handoff","success"]
