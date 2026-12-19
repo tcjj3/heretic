@@ -6,7 +6,10 @@ ROOT=Path(__file__).resolve().parents[2]
 RESEARCH=ROOT/"research"
 
 def run(*args):
-    return subprocess.run([sys.executable,*map(str,args)],capture_output=True,text=True,check=True)
+    p=subprocess.run([sys.executable,*map(str,args)],capture_output=True,text=True)
+    if p.returncode:
+        raise AssertionError(f"command failed: {p.args}\nstdout:\n{p.stdout}\nstderr:\n{p.stderr}")
+    return p
 
 def test_dataset_split_is_deterministic(tmp_path):
     src=tmp_path/"data.jsonl"
