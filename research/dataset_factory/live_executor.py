@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse,json,time
 from pathlib import Path
 from transport import call
+from metrics import append as append_metric
 
 RETRYABLE={"timeout","transport_error"}
 
@@ -14,6 +15,7 @@ def main():
     ap.add_argument("--request",required=True); ap.add_argument("--pool",required=True)
     ap.add_argument("--backends-dir",required=True); ap.add_argument("--payload",required=True)
     ap.add_argument("--max-retries",type=int,default=2); ap.add_argument("--timeout",type=float,default=60)
+    ap.add_argument("--metrics-ledger")
     ap.add_argument("-o","--output",required=True)
     a=ap.parse_args()
     req=load(a.request); pool=load(a.pool)["backends"]; payload=load(a.payload)
@@ -29,15 +31,19 @@ def main():
             fact=call(spec,payload,a.timeout); outcome=fact["outcome"]
             event={k:v for k,v in fact.items() if k!="response_text"}
             event.update({"backend_id":bid,"request_id":req["request_id"],"attempt_index":attempt_index,"retry_count":retries})
-            events.append(event); attempt_index+=1; seg["end_attempt"]=attempt_index
+            events.append(event)
+            if a.metrics_ledger: append_metric(a.metrics_ledger,event)
+            attempt_index+=1; seg["end_attempt"]=attempt_index
             if outcome=="success":
                 response=fact.get("response_text"); completed=True; seg["termination"]="completed"; break
             retryable=outcome in RETRYABLE or (outcome=="http_error" and fact.get("retryable") is True)
             if retryable and retries<a.max_retries:
                 retries+=1; continue
             seg["termination"]="handoff"
-            events.append({"backend_id":bid,"request_id":req["request_id"],"attempt_index":attempt_index,
-              "outcome":"handoff","retry_count":retries,"handoff_to":order[si+1] if si+1<len(order) else None})
+            handoff={"backend_id":bid,"request_id":req["request_id"],"attempt_index":attempt_index,
+              "outcome":"handoff","retry_count":retries,"handoff_to":order[si+1] if si+1<len(order) else None}
+            events.append(handoff)
+            if a.metrics_ledger: append_metric(a.metrics_ledger,handoff)
             break
         segments.append(seg)
         if completed: break
