@@ -49,5 +49,12 @@
         false
       ]
     }
-  ]
+  ],
+  "joint_planning": {
+    "dimensions": [
+      "subcategory",
+      "difficulty"
+    ],
+    "target_per_cell": 60
+  }
 }
