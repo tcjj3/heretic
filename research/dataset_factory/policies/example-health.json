@@ -1,0 +1,14 @@
+{
+  "id": "example-generation-health-v1",
+  "min_observations": 20,
+  "min_success_rate": 0.98,
+  "min_success_rate_unhealthy": 0.90,
+  "max_p95_latency_ms": 30000,
+  "max_outcome_rates": {
+    "timeout": 0.02,
+    "parse_error": 0.01
+  },
+  "unhealthy_outcome_rates": {
+    "policy_interruption": 0.05
+  }
+}
