@@ -30,3 +30,18 @@ def test_grid_explosion_is_blocked(tmp_path):
     p=subprocess.run([sys.executable,str(TOOL),str(ds),"--category-spec",str(spec),
       "--dimensions","a","b","--max-cells","10000","-o",str(out)],capture_output=True,text=True)
     assert p.returncode!=0
+
+def test_explicit_impossible_cell_is_not_reported_as_deficit(tmp_path):
+    ds=tmp_path/"d.jsonl"
+    ds.write_text(json.dumps({"category":"x","subcategory":"a","expected_behavior":{"flag":True}})+"\n")
+    spec=tmp_path/"spec.json"
+    spec.write_text(json.dumps({"id":"x","coverage_dimensions":[
+      {"field":"subcategory","values":["a","b"]},
+      {"field":"expected_behavior.flag","values":[True,False]}],
+      "joint_excluded_cells":[{"subcategory":"b","expected_behavior.flag":False}]}))
+    out=tmp_path/"out.json"
+    subprocess.run([sys.executable,str(TOOL),str(ds),"--category-spec",str(spec),
+      "--dimensions","subcategory","expected_behavior.flag","--min-per-cell","1","-o",str(out)],check=True)
+    r=json.loads(out.read_text())
+    assert r["raw_grid_cells"]==4 and r["grid_cells"]==3 and r["excluded_cells"]==1
+    assert not any(x["values"]=={"subcategory":"b","expected_behavior.flag":False} for x in r["deficit_plan"])
