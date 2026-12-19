@@ -41,3 +41,34 @@ def test_live_503_retry_handoff_success(tmp_path):
         assert [e["outcome"] for e in persisted]==["http_error","http_error","handoff","success"]
     finally:
         a.shutdown(); b.shutdown()
+
+def test_restart_reuses_received_journal_without_network(tmp_path):
+    b=server(False)
+    try:
+        bd=tmp_path/"backends"; bd.mkdir()
+        dump(bd/"B.json",{"base_url":f"http://127.0.0.1:{b.server_address[1]}/v1"})
+        req=tmp_path/"req.json"; pool=tmp_path/"pool.json"; payload=tmp_path/"payload.json"
+        first=tmp_path/"first.json"; second=tmp_path/"second.json"; journal=tmp_path/"response.json"
+        dump(req,{"request_id":"recover-1","backend":"B"}); dump(pool,{"backends":["B"]})
+        dump(payload,{"model":"fake","messages":[{"role":"user","content":"x"}]})
+        base=[sys.executable,str(TOOL),"--request",str(req),"--pool",str(pool),
+          "--backends-dir",str(bd),"--payload",str(payload),"--response-journal",str(journal)]
+        subprocess.run(base+["-o",str(first)],check=True)
+        calls=Handler.counts[b.server_address[1]]
+        b.shutdown()
+        subprocess.run(base+["-o",str(second)],check=True)
+        r=json.loads(second.read_text())
+        assert r["recovered_from_journal"] is True and r["response_text"]=="from-B"
+        assert Handler.counts[b.server_address[1]]==calls
+    finally:
+        try: b.shutdown()
+        except Exception: pass
+
+def test_journal_request_id_mismatch_is_rejected(tmp_path):
+    bd=tmp_path/"backends"; bd.mkdir()
+    req=tmp_path/"req.json"; pool=tmp_path/"pool.json"; payload=tmp_path/"payload.json"; journal=tmp_path/"response.json"; out=tmp_path/"out.json"
+    dump(req,{"request_id":"new","backend":"B"}); dump(pool,{"backends":["B"]}); dump(payload,{})
+    dump(journal,{"request_id":"old","backend_id":"B","state":"received","response_text":"wrong"})
+    p=subprocess.run([sys.executable,str(TOOL),"--request",str(req),"--pool",str(pool),
+      "--backends-dir",str(bd),"--payload",str(payload),"--response-journal",str(journal),"-o",str(out)])
+    assert p.returncode!=0
