@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse, json
 from pathlib import Path
 
-RETRYABLE={"timeout","transport_error","http_error"}
+RETRYABLE={"timeout","transport_error"}
 
 def load(p): return json.loads(Path(p).read_text(encoding="utf-8"))
 
@@ -41,7 +41,8 @@ def main():
             cursor+=1; seg["end_attempt"]=cursor
             if outcome=="success":
                 seg["termination"]="completed"; completed=True; break
-            if outcome in RETRYABLE and retries<a.max_retries:
+            retryable=outcome in RETRYABLE or (outcome=="http_error" and at.get("retryable") is True)
+            if retryable and retries<a.max_retries:
                 retries+=1; continue
             seg["termination"]="handoff"
             events.append({"backend_id":bid,"request_id":req["request_id"],"attempt_index":cursor,
